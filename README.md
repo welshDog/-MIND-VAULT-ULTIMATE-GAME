@@ -90,3 +90,15 @@ Adding a puzzle mechanic is a matter of dropping a `logic.ts` + `View.tsx` into 
 ---
 
 MIT licensed. Made with 💜 in the HYPERFOCUS ZONE.
+
+---
+
+## 🕹️ Arcade mode
+
+MIND VAULT is one of the cabinets in **HYPERFOCUS ARCADE**. When it's served there, the arcade injects `window.HFZArcade`:
+
+- crystals earned per vault are reported 1:1 as ⚡ Arcade Coins
+- achievements are reported as arcade trophies (`vault:<id>`)
+- a brand-new save starts from the lobby's reduced-motion, sound and contrast settings
+
+All of this lives in `src/arcade/bridge.ts`. Every call is a no-op without the bridge, so standalone play is unchanged.

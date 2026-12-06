@@ -4,6 +4,7 @@ import type { ThemeId } from '../themes/types'
 import { THEMES, THEME_ORDER, nextTheme } from '../themes'
 import { ACHIEVEMENTS, ACHIEVEMENT_MAP, type AchievementId } from '../achievements/definitions'
 import { migrateLegacy } from '../save/migrateLegacy'
+import { arcadeEarn, arcadeTrophy, arcadeSettings } from '../arcade/bridge'
 
 export type Screen = 'splash' | 'menu' | 'preview' | 'playing' | 'victory'
 export type Overlay = 'none' | 'achievements' | 'settings'
@@ -89,6 +90,7 @@ function calcCrystals(timeSec: number, boxIndex: number): number {
 }
 
 let toastKey = 0
+const arcade = arcadeSettings()
 
 export const useGame = create<GameState>()(
   persist(
@@ -97,9 +99,9 @@ export const useGame = create<GameState>()(
       themes: defaultThemes(),
       achievements: defaultAchievements(),
       settings: {
-        volume: 0.75,
-        highContrast: false,
-        reducedMotion: 'auto',
+        volume: arcade && !arcade.sound ? 0 : 0.75,
+        highContrast: arcade?.highContrast ?? false,
+        reducedMotion: arcade?.reducedMotion ?? 'auto',
         haptics: true,
       },
 
@@ -155,6 +157,7 @@ export const useGame = create<GameState>()(
         }
 
         set({ crystals, themes, lastVictory: result })
+        arcadeEarn(crystalsEarned, `box:${themeId}:${boxIndex}`)
         return result
       },
 
@@ -178,6 +181,7 @@ export const useGame = create<GameState>()(
           },
           toast: { id, key: ++toastKey },
         }))
+        arcadeTrophy(id)
         return true
       },
 
@@ -207,3 +211,16 @@ export const useGame = create<GameState>()(
     },
   ),
 )
+
+// Inside HYPERFOCUS ARCADE the lobby's motion / sound / contrast settings win on every
+// visit (not just for a brand-new save), so "Calm motion" set in the lobby always applies.
+if (arcade) {
+  useGame.setState((s) => ({
+    settings: {
+      ...s.settings,
+      reducedMotion: arcade.reducedMotion,
+      highContrast: arcade.highContrast,
+      volume: arcade.sound ? s.settings.volume || 0.75 : 0,
+    },
+  }))
+}
