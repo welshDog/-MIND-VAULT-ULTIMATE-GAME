@@ -211,3 +211,16 @@ export const useGame = create<GameState>()(
     },
   ),
 )
+
+// Inside HYPERFOCUS ARCADE the lobby's motion / sound / contrast settings win on every
+// visit (not just for a brand-new save), so "Calm motion" set in the lobby always applies.
+if (arcade) {
+  useGame.setState((s) => ({
+    settings: {
+      ...s.settings,
+      reducedMotion: arcade.reducedMotion,
+      highContrast: arcade.highContrast,
+      volume: arcade.sound ? s.settings.volume || 0.75 : 0,
+    },
+  }))
+}
