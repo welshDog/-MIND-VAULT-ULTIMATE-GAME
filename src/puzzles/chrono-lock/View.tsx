@@ -3,7 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { type Group } from 'three'
 import type { PuzzleViewProps } from '../types'
 import type { ChronoLockState } from './logic'
-import { angDist, currentTarget, strike } from './logic'
+import { currentTarget, strike } from './logic'
 import { audio } from '../../audio/engine'
 import { useHaptics } from '../../hooks/useHaptics'
 
